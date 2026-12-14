@@ -1,0 +1,17 @@
+# Strona panelu treści aplikacji „Reszel i Okolice” (Sveltia CMS).
+# Kolekcje i pola są w prywatnym repozytorium aplikacji (panel/config.yml), wczytywane
+# dopiero po zalogowaniu. Kopia tej strony: panel/site w repozytorium aplikacji.
+backend:
+  name: github
+  repo: bartlomiejkrasniewski-sudo/reszel-przewodnik
+  branch: main
+  private_config: panel/config.yml
+  commit_messages:
+    create: "Panel treści: dodanie – {{collection}}"
+    update: "Panel treści: zmiana – {{collection}}"
+    delete: "Panel treści: usunięcie – {{collection}}"
+    uploadMedia: "Panel treści: nowy plik {{path}}"
+    updateMedia: "Panel treści: zmiana pliku {{path}}"
+    deleteMedia: "Panel treści: usunięcie pliku {{path}}"
+logo:
+  src: logo.png
