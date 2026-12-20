@@ -21,16 +21,23 @@
   const PASTE_FIELD = 'wspolrzedne';
 
   // Opis plików: kolejność kluczy jak w schemacie, pola tekstowe (TL), listy obiektów,
-  // pola zawsze obecne (z wartością domyślną) i ścieżki plików mediów.
+  // obiekty zagnieżdżone, pola zawsze obecne (z wartością domyślną) i ścieżki plików mediów.
   const TYPES = {
     places: {
       detect: (e) => 'category' in e && 'location' in e,
-      order: ['id', 'category', 'name', 'summary', 'shortDesc', 'longDesc', 'location', 'yearFrom',
-        'yearTo', 'images', 'narrationIds', 'floorplanId', 'routeIds', 'sourceIds'],
+      order: ['id', 'category', 'name', 'summary', 'shortDesc', 'longDesc', 'visit', 'location',
+        'yearFrom', 'yearTo', 'images', 'narrationIds', 'floorplanId', 'routeIds', 'sourceIds'],
       tl: ['name', 'summary', 'shortDesc', 'longDesc'],
       lists: { images: 'image' },
+      objects: { visit: 'visit' },
       always: { yearFrom: null, yearTo: null, images: [], narrationIds: [], routeIds: [], sourceIds: [] },
       location: true,
+    },
+    // Blok „Zwiedzanie” w karcie obiektu (pole opcjonalne, od schematu 2).
+    visit: {
+      order: ['hours', 'tickets', 'accessibility', 'duration', 'note', 'address', 'phone', 'website',
+        'checked'],
+      tl: ['hours', 'tickets', 'accessibility', 'note'],
     },
     image: {
       order: ['file', 'caption', 'credit', 'license'],
@@ -89,14 +96,33 @@
       order: ['id', 'name', 'icon', 'color', 'order'],
       tl: ['name'],
     },
+    // Ekran „Informacje praktyczne” (practical.json, od schematu 2).
+    practical: {
+      detect: (e) => 'sections' in e && 'checked' in e,
+      order: ['checked', 'sections'],
+      lists: { sections: 'section' },
+    },
+    section: {
+      order: ['id', 'title', 'icon', 'text', 'points', 'routeId'],
+      tl: ['title', 'text'],
+      lists: { points: 'practicalPoint' },
+    },
+    practicalPoint: {
+      order: ['id', 'name', 'location', 'note'],
+      tl: ['name', 'note'],
+      location: true,
+    },
   };
   const ARRAY_TYPES = ['places', 'events', 'floorplans', 'routes', 'sources', 'categories'];
+  // Pliki z jednym obiektem zamiast listy wpisów.
+  const OBJECT_TYPES = ['society', 'practical'];
 
   const has = (list, key) => Array.isArray(list) && list.includes(key);
   const isEmpty = (v) => v === undefined || v === null || v === '' ||
     (Array.isArray(v) && v.length === 0);
   const isTL = (v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&
     Object.keys(v).length > 0 && Object.keys(v).every((k) => LOCALES.includes(k));
+  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
   const toPanelMedia = (v) => (typeof v === 'string' && v && !v.startsWith('/') ? MEDIA_ROOT + v : v);
   const fromPanelMedia = (v) => (typeof v === 'string' && v.startsWith(MEDIA_ROOT)
@@ -159,6 +185,10 @@
         } else if (isDefault) {
           out[key] = v;
         }
+      } else if (desc.objects && desc.objects[key]) {
+        // Obiekt zagnieżdżony (np. visit): jak element listy, w każdym języku.
+        if (isObject(v)) out[key] = split(desc.objects[key], v, locale, true);
+        else if (isDefault) out[key] = v;
       } else if (key === 'location' && desc.location) {
         if (isDefault) out[key] = toGeoJSON(v);
       } else if (isDefault || inList) {
@@ -200,6 +230,19 @@
           return merge(itemType, itemVersions);
         });
         if (!value.length && !(key in always) && !(key in pl)) value = undefined;
+      } else if (desc.objects && desc.objects[key]) {
+        // Pusty albo usunięty w panelu blok (null, same puste pola) nie trafia do pliku.
+        if (isObject(pl[key])) {
+          const objVersions = {};
+          for (const locale of LOCALES) {
+            const o = versions[locale] && versions[locale][key];
+            objVersions[locale] = isObject(o) ? o : undefined;
+          }
+          value = merge(desc.objects[key], objVersions);
+          if (!Object.keys(value).length) value = undefined;
+        } else {
+          value = pl[key];
+        }
       } else if (key === 'location' && desc.location) {
         value = parsePasted(pl[PASTE_FIELD]) || fromGeoJSON(pl[key]) ||
           (type === 'events' ? placeLocation(pl.placeId) : undefined);
@@ -235,9 +278,8 @@
       if (type === 'places') rememberPlaces(data);
       return data.map((e) => Object.fromEntries(LOCALES.map((l) => [l, split(type, e, l, false)])));
     }
-    if (data && typeof data === 'object' && TYPES.society.detect(data)) {
-      return Object.fromEntries(LOCALES.map((l) => [l, split('society', data, l, false)]));
-    }
+    const type = isObject(data) ? OBJECT_TYPES.find((name) => TYPES[name].detect(data)) : undefined;
+    if (type) return Object.fromEntries(LOCALES.map((l) => [l, split(type, data, l, false)]));
     return data;
   }
 
@@ -248,9 +290,9 @@
       const type = pls.every((p) => p) ? detect(pls) : undefined;
       if (type) data = value.map((e) => merge(type, e));
       if (type === 'places') rememberPlaces(data);
-    } else if (value && typeof value === 'object' && value[DEFAULT_LOCALE] &&
-      TYPES.society.detect(value[DEFAULT_LOCALE])) {
-      data = merge('society', value);
+    } else if (isObject(value) && isObject(value[DEFAULT_LOCALE])) {
+      const type = OBJECT_TYPES.find((name) => TYPES[name].detect(value[DEFAULT_LOCALE]));
+      if (type) data = merge(type, value);
     }
     return JSON.stringify(data, null, 2) + '\n';
   }
