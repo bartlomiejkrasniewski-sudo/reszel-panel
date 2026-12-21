@@ -1,0 +1,2 @@
+# Pliki z npm bez zmiany końców wierszy: tool/panel_vendor.js --check porównuje je co do bajta.
+vendor/** -text linguist-vendored
