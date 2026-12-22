@@ -2,18 +2,47 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8">
+  <!--
+    Reguła przeglądarki (CSP): skrypty tylko z tej strony, połączenia tylko z usługami, których
+    panel używa. Suma sha256 to suma bloku importmap niżej. Opis: panel/README.md w repozytorium
+    aplikacji.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'none';
+    script-src 'self' 'wasm-unsafe-eval' 'sha256-TYLUVzL6l6HfYkYUEnhGXt3jsGUjFYbKCacYJTPWs1w=';
+    style-src 'unsafe-inline';
+    font-src https://cdn.jsdelivr.net/fontsource/fonts/;
+    img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.tile.openstreetmap.org;
+    connect-src 'self' data: blob: https://api.github.com https://www.githubstatus.com
+      https://nominatim.openstreetmap.org https://generativelanguage.googleapis.com
+      https://translation.googleapis.com https://api.anthropic.com https://api.openai.com
+      https://api.mistral.ai https://api.deepseek.com;
+    worker-src 'none';
+    manifest-src blob:;
+    base-uri 'none';
+    form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Panel treści – Reszel i Okolice</title>
   <link rel="icon" href="logo.png">
+  <!-- Moduły, które Sveltia CMS doczytuje z unpkg.com, kieruje do własnej kopii w vendor/. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "https://unpkg.com/": "./vendor/",
+      "wasm-feature-detect": "./vendor/wasm-feature-detect@1.8.0/dist/esm/index.js",
+      "./vendor/dayjs@1.11.23/esm/index": "./vendor/dayjs@1.11.23/esm/index.js",
+      "./vendor/dayjs@1.11.23/esm/constant": "./vendor/dayjs@1.11.23/esm/constant.js",
+      "./vendor/dayjs@1.11.23/esm/utils": "./vendor/dayjs@1.11.23/esm/utils.js",
+      "./vendor/dayjs@1.11.23/esm/locale/en": "./vendor/dayjs@1.11.23/esm/locale/en.js"
+    }
+  }
+  </script>
 </head>
 <body>
-  <!--
-    Sveltia CMS w przypiętej wersji 5.7.6 (z sumą kontrolną pliku). Zmiana wersji:
-    panel/README.md w repozytorium aplikacji.
-  -->
-  <script src="https://unpkg.com/@sveltia/cms@5.7.6/dist/sveltia-cms.js"
-    integrity="sha384-HyHr179vV94cZ1mxDa/rPuXXGBdMeoHzwDGs/yLsVsIgD5HjSU0lqxdYqVOdwImZ" crossorigin="anonymous"></script>
+  <script src="vendor.js"></script>
+  <!-- Zmiana wersji Sveltia CMS: panel/README.md. -->
+  <script src="vendor/@sveltia/cms@5.7.6/dist/sveltia-cms.js"></script>
   <script src="format.js"></script>
 </body>
 </html>
