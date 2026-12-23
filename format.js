@@ -40,9 +40,10 @@
       tl: ['hours', 'tickets', 'accessibility', 'note'],
     },
     image: {
-      order: ['file', 'caption', 'credit', 'license'],
+      // cutout: zabytek z tego zdjęcia wycięty z tła (pole opcjonalne, od schematu 3).
+      order: ['file', 'cutout', 'caption', 'credit', 'license'],
       tl: ['caption'],
-      media: ['file'],
+      media: ['file', 'cutout'],
     },
     events: {
       detect: (e) => 'year' in e && 'placeId' in e,
