@@ -67,12 +67,17 @@
     },
     routes: {
       detect: (e) => 'stops' in e && 'groups' in e,
-      order: ['id', 'name', 'shortDesc', 'longDesc', 'geometry', 'sourceIds', 'groups', 'stops'],
+      order: ['id', 'name', 'shortDesc', 'longDesc', 'geometry', 'sourceIds', 'groups', 'stops', 'quiz'],
       tl: ['name', 'shortDesc', 'longDesc'],
-      lists: { groups: 'group', stops: 'stop' },
+      lists: { groups: 'group', stops: 'stop', quiz: 'question' },
     },
     group: { order: ['id', 'name'], tl: ['name'] },
     stop: { order: ['label', 'placeId', 'groupId'], always: { groupId: null } },
+    // Pytanie quizu po spacerze (lista opcjonalna, od schematu 6).
+    question: {
+      order: ['placeId', 'question', 'answer', 'wrong1', 'wrong2', 'explanation'],
+      tl: ['question', 'answer', 'wrong1', 'wrong2', 'explanation'],
+    },
     society: {
       detect: (e) => 'achievements' in e,
       order: ['name', 'logo', 'intro', 'achievements', 'contact'],
