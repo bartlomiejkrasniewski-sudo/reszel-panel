@@ -113,8 +113,22 @@
       tl: ['name', 'note'],
       location: true,
     },
+    // Ekran „Wypatrz w Reszlu” (details.json, od schematu 4): grupy szczegółów.
+    details: {
+      detect: (e) => 'details' in e,
+      order: ['id', 'name', 'details'],
+      tl: ['name'],
+      lists: { details: 'detail' },
+    },
+    detail: {
+      order: ['id', 'placeId', 'name', 'hint', 'desc', 'images'],
+      tl: ['name', 'hint', 'desc'],
+      lists: { images: 'image' },
+      always: { images: [] },
+    },
   };
-  const ARRAY_TYPES = ['places', 'events', 'floorplans', 'routes', 'sources', 'categories'];
+  const ARRAY_TYPES = ['places', 'events', 'floorplans', 'routes', 'sources', 'categories',
+    'details'];
   // Pliki z jednym obiektem zamiast listy wpisów.
   const OBJECT_TYPES = ['society', 'practical'];
 
