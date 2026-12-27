@@ -76,7 +76,7 @@
     },
     group: { order: ['id', 'name'], tl: ['name'] },
     stop: { order: ['label', 'placeId', 'groupId'], always: { groupId: null } },
-    // Pytanie quizu po spacerze (lista opcjonalna, od schematu 6).
+    // Pytanie quizu po spacerze (lista opcjonalna, od schematu 5).
     question: {
       order: ['placeId', 'question', 'answer', 'wrong1', 'wrong2', 'explanation'],
       tl: ['question', 'answer', 'wrong1', 'wrong2', 'explanation'],
