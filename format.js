@@ -21,7 +21,8 @@
   const PASTE_FIELD = 'wspolrzedne';
 
   // Opis plików: kolejność kluczy jak w schemacie, pola tekstowe (TL), listy obiektów,
-  // obiekty zagnieżdżone, pola zawsze obecne (z wartością domyślną) i ścieżki plików mediów.
+  // obiekty zagnieżdżone, pola zawsze obecne (z wartością domyślną), listy opcjonalne
+  // (pustej nie ma w pliku) i ścieżki plików mediów.
   const TYPES = {
     places: {
       detect: (e) => 'category' in e && 'location' in e,
@@ -41,7 +42,7 @@
     },
     image: {
       // Pola opcjonalne: cutout, zabytek z tego zdjęcia wycięty z tła (od schematu 3),
-      // i alt, opis zdjęcia dla niewidomych (od schematu 5).
+      // i alt, opis zdjęcia dla niewidomych (od schematu 6).
       order: ['file', 'cutout', 'caption', 'alt', 'credit', 'license'],
       tl: ['caption', 'alt'],
       media: ['file', 'cutout'],
@@ -68,12 +69,19 @@
     },
     routes: {
       detect: (e) => 'stops' in e && 'groups' in e,
-      order: ['id', 'name', 'shortDesc', 'longDesc', 'geometry', 'sourceIds', 'groups', 'stops'],
+      order: ['id', 'name', 'shortDesc', 'longDesc', 'geometry', 'sourceIds', 'groups', 'stops', 'quiz',
+        'narrationIds'],
       tl: ['name', 'shortDesc', 'longDesc'],
-      lists: { groups: 'group', stops: 'stop' },
+      lists: { groups: 'group', stops: 'stop', quiz: 'question' },
+      optional: ['quiz', 'narrationIds'],
     },
     group: { order: ['id', 'name'], tl: ['name'] },
     stop: { order: ['label', 'placeId', 'groupId'], always: { groupId: null } },
+    // Pytanie quizu po spacerze (lista opcjonalna, od schematu 5).
+    question: {
+      order: ['placeId', 'question', 'answer', 'wrong1', 'wrong2', 'explanation'],
+      tl: ['question', 'answer', 'wrong1', 'wrong2', 'explanation'],
+    },
     society: {
       detect: (e) => 'achievements' in e,
       order: ['name', 'logo', 'intro', 'achievements', 'contact'],
@@ -267,7 +275,7 @@
       }
       if (isEmpty(value) && !(Array.isArray(value) && key in always)) {
         if (key in always) out[key] = always[key];
-        else if (Array.isArray(value) && key in pl) out[key] = value;
+        else if (Array.isArray(value) && key in pl && !has(desc.optional, key)) out[key] = value;
         continue;
       }
       out[key] = value;
