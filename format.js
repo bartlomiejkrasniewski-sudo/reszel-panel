@@ -41,9 +41,10 @@
       tl: ['hours', 'tickets', 'accessibility', 'note'],
     },
     image: {
-      // cutout: zabytek z tego zdjęcia wycięty z tła (pole opcjonalne, od schematu 3).
-      order: ['file', 'cutout', 'caption', 'credit', 'license'],
-      tl: ['caption'],
+      // Pola opcjonalne: cutout, zabytek z tego zdjęcia wycięty z tła (od schematu 3),
+      // i alt, opis zdjęcia dla niewidomych (od schematu 6).
+      order: ['file', 'cutout', 'caption', 'alt', 'credit', 'license'],
+      tl: ['caption', 'alt'],
       media: ['file', 'cutout'],
     },
     events: {
