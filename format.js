@@ -90,7 +90,8 @@
       media: ['logo'],
     },
     achievement: {
-      order: ['year', 'title', 'desc', 'image'],
+      // Pole opcjonalne: icon, rysunek przy osiągnięciu (od schematu 7).
+      order: ['year', 'title', 'desc', 'icon', 'image'],
       tl: ['title', 'desc'],
       always: { year: null, image: null },
       media: ['image'],
